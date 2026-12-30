@@ -1,0 +1,28 @@
+title: LSASS Dump via comsvcs.dll MiniDump
+id: b83aab26-1761-4a51-9681-2f911275ff1b
+status: experimental
+description: |
+    Detects the rundll32 + comsvcs.dll MiniDump technique used to dump LSASS
+    memory from the command line. Matches on the process creation command line
+    invoking comsvcs MiniDump.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection_img:
+        Image|endswith: '\rundll32.exe'
+    selection_cmd:
+        CommandLine|contains|all:
+            - 'comsvcs'
+            - 'MiniDump'
+    condition: selection_img and selection_cmd
+falsepositives:
+    - Very rare; comsvcs MiniDump is almost always malicious in this form.
+level: high
+tags:
+    - attack.credential-access
+    - attack.t1003.001

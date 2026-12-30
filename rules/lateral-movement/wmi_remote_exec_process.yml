@@ -1,0 +1,28 @@
+title: Remote Process Execution via WMI Provider Host
+id: 37d5e191-1a6d-4f53-a693-e0b4f1ec214c
+status: experimental
+description: |
+    Detects a process spawned by WmiPrvSE.exe, which is the pattern left by
+    remote command execution over WMI (e.g. wmiexec, Invoke-WmiMethod). Catches
+    lateral movement that does not touch SMB admin shares.
+references:
+    - https://attack.mitre.org/techniques/T1021/006/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        ParentImage|endswith: '\WmiPrvSE.exe'
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    condition: selection
+falsepositives:
+    - Legitimate WMI-based management and monitoring software.
+level: medium
+tags:
+    - attack.lateral-movement
+    - attack.t1021.006

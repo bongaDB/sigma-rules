@@ -1,0 +1,28 @@
+title: Member Added to Security-Enabled Local Administrators Group
+id: 473e2228-0ec2-4ff1-855c-1a2dd4e5dd7e
+status: experimental
+description: |
+    Detects a member being added to a security-enabled local group via Event ID
+    4732. Pairs with account creation (T1136): attackers create an account and
+    then add it to Administrators for persistence / privilege.
+references:
+    - https://attack.mitre.org/techniques/T1136/001/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4732
+        TargetUserName|contains:
+            - 'Administrators'
+            - 'Remote Desktop Users'
+    condition: selection
+falsepositives:
+    - Legitimate administrative group membership changes.
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1098
+    - attack.t1136.001

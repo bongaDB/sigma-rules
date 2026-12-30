@@ -1,0 +1,30 @@
+title: Potential DCSync Replication Request
+id: 77dedbe6-7753-4441-bb67-2c1a99af298d
+status: experimental
+description: |
+    Detects a directory replication request (DS-Replication-Get-Changes /
+    DS-Replication-Get-Changes-All) via Event ID 4662. When requested by a
+    non-DC account it indicates DCSync abuse to pull password hashes.
+references:
+    - https://attack.mitre.org/techniques/T1003/006/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4662
+        Properties|contains:
+            - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'   # DS-Replication-Get-Changes
+            - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'   # DS-Replication-Get-Changes-All
+    filter_machine:
+        SubjectUserName|endswith: '$'
+    condition: selection and not filter_machine
+falsepositives:
+    - Legitimate domain controller replication (DC computer accounts, excluded).
+    - Azure AD Connect / directory sync service accounts.
+level: high
+tags:
+    - attack.credential-access
+    - attack.t1003.006

@@ -1,0 +1,32 @@
+title: Potential Kerberoasting via Kerberos Service Ticket Request (RC4)
+id: 6f7db8b8-5ccd-4f06-97db-150dc483dd08
+status: experimental
+description: |
+    Detects Kerberos service ticket (TGS) requests using RC4 encryption for
+    user service accounts, a strong indicator of Kerberoasting. RC4 (0x17) is
+    requested because it is faster to crack offline. Machine accounts and krbtgt
+    are excluded to reduce noise.
+references:
+    - https://attack.mitre.org/techniques/T1558/003/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4769
+        TicketOptions: '0x40810000'
+        TicketEncryptionType: '0x17'
+    filter_machine:
+        ServiceName|endswith: '$'
+    filter_krbtgt:
+        ServiceName: 'krbtgt'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - Legacy applications or services that still negotiate RC4 Kerberos tickets.
+    - Vulnerability scanners that request service tickets in bulk.
+level: medium
+tags:
+    - attack.credential-access
+    - attack.t1558.003

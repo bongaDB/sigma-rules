@@ -1,0 +1,26 @@
+title: Remote Interactive Logon via RDP
+id: 255026fa-301c-401f-b6fe-25baf0eb87eb
+status: experimental
+description: |
+    Detects a successful RemoteInteractive (RDP) logon via Event ID 4624 with
+    logon type 10. Useful for spotting lateral movement over RDP; baseline
+    expected jump hosts to tune out normal admin access.
+references:
+    - https://attack.mitre.org/techniques/T1021/001/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonType: 10
+    condition: selection
+falsepositives:
+    - Normal administrative RDP sessions from jump hosts.
+    - Help desk remote support.
+level: low
+tags:
+    - attack.lateral-movement
+    - attack.t1021.001

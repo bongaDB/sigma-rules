@@ -1,0 +1,26 @@
+title: Scheduled Task Created (Event Log)
+id: a6797bb8-3745-4b12-bf16-1996e31fc68a
+status: experimental
+description: |
+    Detects creation of a scheduled task via Security Event ID 4698. Attackers
+    use scheduled tasks for execution and persistence. Review the task content
+    and the creating account.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4698
+    condition: selection
+falsepositives:
+    - Software installers and updaters that register scheduled tasks.
+    - Administrators creating maintenance tasks.
+level: low
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.t1053.005

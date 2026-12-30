@@ -1,0 +1,28 @@
+title: Access to Administrative SMB Share (Lateral Movement)
+id: e7a2a279-cda1-4f1d-a751-d0e16510135a
+status: experimental
+description: |
+    Detects a network share access to administrative shares (ADMIN$, C$) via
+    Event ID 5140. Remote access to these shares is a common lateral movement /
+    remote-execution precursor (PsExec, SMB file drop).
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 5140
+        ShareName|contains:
+            - 'ADMIN$'
+            - 'C$'
+    condition: selection
+falsepositives:
+    - Legitimate remote administration and management tools.
+    - Backup software accessing administrative shares.
+level: medium
+tags:
+    - attack.lateral-movement
+    - attack.t1021.002

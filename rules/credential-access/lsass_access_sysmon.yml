@@ -1,0 +1,36 @@
+title: LSASS Memory Access by Suspicious Process (Credential Dumping)
+id: 970932e1-b283-4bc3-a950-2fb23b3a6a60
+status: experimental
+description: |
+    Detects a process opening a handle to lsass.exe with access rights that
+    allow reading process memory, as used by Mimikatz/procdump-style credential
+    dumping. Uses Sysmon Event ID 10 (ProcessAccess).
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    category: process_access
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess|contains:
+            - '0x1010'
+            - '0x1410'
+            - '0x1438'
+            - '0x143a'
+            - '0x1fffff'
+    filter_legit:
+        SourceImage|endswith:
+            - '\wmiprvse.exe'
+            - '\MsMpEng.exe'
+            - '\taskmgr.exe'
+    condition: selection and not filter_legit
+falsepositives:
+    - Antivirus / EDR agents legitimately reading LSASS.
+    - Backup and system management tools.
+level: high
+tags:
+    - attack.credential-access
+    - attack.t1003.001

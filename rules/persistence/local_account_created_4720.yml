@@ -1,0 +1,25 @@
+title: User Account Created
+id: 4dbfbdf4-d152-429d-a6fb-802a9fc9ac59
+status: experimental
+description: |
+    Detects creation of a user account via Event ID 4720. On a member host this
+    is a local account (T1136.001); on a domain controller it is a domain
+    account (T1136.002). Correlate with the creating account to spot attacker
+    persistence.
+references:
+    - https://attack.mitre.org/techniques/T1136/001/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4720
+    condition: selection
+falsepositives:
+    - Legitimate provisioning of new users by IT / identity management systems.
+level: medium
+tags:
+    - attack.persistence
+    - attack.t1136.001

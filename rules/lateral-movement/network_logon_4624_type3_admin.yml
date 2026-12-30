@@ -1,0 +1,31 @@
+title: Network Logon with Explicit Administrator Credentials
+id: 597b9cdb-0613-449a-8a3c-0110eddd8c4b
+status: experimental
+description: |
+    Detects a network logon (type 3) by a privileged-looking account via Event
+    ID 4624. Combined with SMB admin-share access, repeated network logons from
+    one source to many hosts can indicate lateral movement / credential reuse.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+author: bongaDB
+date: 2026-12-31
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4624
+        LogonType: 3
+        AuthenticationPackageName: 'NTLM'
+    filter_anon:
+        TargetUserName: 'ANONYMOUS LOGON'
+    filter_machine:
+        TargetUserName|endswith: '$'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - Normal NTLM network authentication in environments not yet on Kerberos-only.
+    - File server access.
+level: low
+tags:
+    - attack.lateral-movement
+    - attack.t1021.002
